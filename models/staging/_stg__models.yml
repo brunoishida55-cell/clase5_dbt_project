@@ -1,0 +1,93 @@
+﻿version: 2
+
+models:
+  - name: stg_superstore_raw
+    description: "Modelo de staging para los datos crudos de Superstore cargados desde MotherDuck."
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+            max_value: 100000
+    columns:
+      - name: order_id
+        description: "Identificador de la orden."
+        tests:
+          - not_null
+
+      - name: product_id
+        description: "Identificador del producto."
+        tests:
+          - not_null
+
+      - name: order_date
+        description: "Fecha en la que se realizo la orden."
+
+      - name: sales
+        description: "Monto de ventas asociado a la orden."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100000
+
+      - name: quantity
+        description: "Cantidad de unidades vendidas."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1
+                max_value: 100
+
+      - name: discount
+        description: "Descuento aplicado a la orden."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+      - name: profit
+        description: "Ganancia o perdida obtenida en la orden."
+
+  - name: stg_pokemon
+    description: "Modelo de staging para los datos de Pokemon obtenidos desde la fuente raw."
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+            max_value: 5000
+    columns:
+      - name: pokemon_id
+        description: "Identificador unico del Pokemon."
+        tests:
+          - unique
+          - not_null
+
+      - name: pokemon_name
+        description: "Nombre del Pokemon."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: "^[a-z0-9\\-]+$"
+
+      - name: base_experience
+        description: "Experiencia base del Pokemon."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 1000
+
+      - name: height
+        description: "Altura del Pokemon."
+
+      - name: weight
+        description: "Peso del Pokemon."
+
+      - name: is_default
+        description: "Indica si el registro corresponde a la forma por defecto."
+
+      - name: pokemon_order
+        description: "Orden interno del Pokemon en la fuente."

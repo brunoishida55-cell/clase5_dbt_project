@@ -1,0 +1,68 @@
+﻿version: 2
+
+models:
+  - name: int_superstore_sales
+    description: "Modelo intermedio que enriquece las ventas de Superstore con metricas derivadas y clasificaciones."
+    columns:
+      - name: order_id
+        description: "Identificador de la orden proveniente de staging."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_superstore_raw')
+                field: order_id
+
+      - name: gross_sales_estimated
+        description: "Estimacion bruta de ventas calculada como sales * quantity."
+
+      - name: profit_status
+        description: "Clasificacion del resultado financiero de la orden."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['profit', 'loss', 'break_even']
+
+      - name: discount_level
+        description: "Clasificacion del nivel de descuento aplicado."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['high_discount', 'medium_discount', 'low_discount']
+
+  - name: obt_superstore_profit_analysis
+    description: "Tabla analitica final para estudiar ventas, descuentos y rentabilidad de ordenes de Superstore."
+    columns:
+      - name: order_id
+        description: "Identificador unico de la orden en la tabla final."
+        tests:
+          - not_null
+
+      - name: profit_status
+        description: "Estado de rentabilidad heredado del modelo intermedio."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['profit', 'loss', 'break_even']
+
+      - name: discount_level
+        description: "Nivel de descuento heredado del modelo intermedio."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['high_discount', 'medium_discount', 'low_discount']
+
+      - name: order_value_band
+        description: "Segmentacion de la orden segun el monto de sales."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['high_value_order', 'medium_value_order', 'low_value_order']
+
+      - name: sales
+        description: "Monto de ventas de la orden."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100000
